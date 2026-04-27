@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block main %}
+    <form action="" method="post" enctype=" ">
+        {% csrf_token %}
+        <input type="text" name="t1">
+        <input type="submit" value="Add">
+    </form>
+    <h1>{{item}}</h1>
+{% endblock %}
