@@ -1,12 +1,14 @@
 from django.shortcuts import render
 from rest_framework.decorators import api_view
 from DBApp.models import Employee
-from .serializer import EmpSerializer,CustomEmpSerializer
+from .serializer import EmpSerializer,CustomEmpSerializer,UserSerializer
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK,HTTP_201_CREATED,HTTP_400_BAD_REQUEST
 from rest_framework.views import APIView
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.viewsets import ViewSet
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework.permissions import IsAuthenticated,IsAdminUser
 # Create your views here.
 
 @api_view(['GET','POST'])
@@ -25,7 +27,8 @@ def getemployees(request):
         
 
 class EmployeeAPI(APIView):
-        
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAdminUser] 
     def get(self,request):
         emps=Employee.objects.all()
         paginator = PageNumberPagination()
@@ -109,10 +112,28 @@ class EmpViewSet(ViewSet):
     def create(self,request):
         pass
     def update(self,request,pk):
-        pass
+        emp = Employee.objects.get(empno=pk)
+        empdata = request.data
+        s_obj = EmpSerializer(emp,data=empdata)
+        if s_obj.is_valid() == True:
+            s_obj.save()
+            return Response(status=HTTP_200_OK)
+        else:
+            return Response(s_obj.errors,status=HTTP_400_BAD_REQUEST)
     def retrieve(self,request,pk):
         emp = Employee.objects.get(empno=pk)
         s_obj = EmpSerializer(emp)
         return Response(s_obj.data)
     def destroy(self,request,pk):
         pass
+
+class RegisterAPI(APIView):
+    def post(self,request):
+        s_obj = UserSerializer(data=request.data)
+        if s_obj.is_valid() == True:
+            u_obj = s_obj.save()
+            u_obj.set_password(s_obj.validated_data['password'])
+            u_obj.save()
+            return Response(status=HTTP_200_OK)
+        else:
+            return Response(s_obj.errors,status=HTTP_400_BAD_REQUEST)

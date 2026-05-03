@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.routers import DefaultRouter
 routes = DefaultRouter()
 routes.register('EmployeeViewSet',views.EmpViewSet,basename='employee')
@@ -8,5 +9,7 @@ urlpatterns = [
     path('Employee/<int:pk>',views.ModifyEmpAPI.as_view()),
     path('CustomEmployee',views.CustomEmployeeAPI.as_view()),
     path('CustomEmployee/<int:pk>',views.CustomModifyEmpAPI.as_view()),
+    path('Register/',views.RegisterAPI.as_view()),
+    path('login/',TokenObtainPairView.as_view())
 ]
 urlpatterns = urlpatterns+routes.urls

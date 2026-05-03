@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from DBApp.models import Employee
 from rest_framework.exceptions import ValidationError
+from django.contrib.auth.models import User
 
 class EmpSerializer(serializers.ModelSerializer):
     class Meta:
@@ -33,3 +34,8 @@ class CustomEmpSerializer(serializers.Serializer):
         instance.salary = validated_data['salary']+validated_data['bonus']
         instance.save()
         return instance
+    
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['username','password','email']
